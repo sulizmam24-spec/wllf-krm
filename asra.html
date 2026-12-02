@@ -49,6 +49,9 @@ button:focus-visible{outline:3px solid var(--saffron);outline-offset:3px}
 .btn.ghost{background:transparent;color:var(--cream);box-shadow:inset 0 0 0 2px var(--plum2)}
 .btn.mint{background:var(--mint)}
 .btn.small{font-size:16px;padding:10px}
+.ansrow{display:flex;gap:8px;align-items:stretch}
+.ansrow input{flex:1;min-width:0}
+.ansrow .btn{width:auto;padding:0 20px;white-space:nowrap;font-size:20px}
 .dock{position:fixed;inset:auto 0 0 0;padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent, var(--night) 30%);z-index:5}
 .dock .in{max-width:560px;margin:0 auto;display:grid;gap:8px}
 .err{color:var(--coral);font-weight:600;min-height:1.4em}
@@ -504,12 +507,12 @@ async function doReveal(i){
 function renderQuestion(){
   const r = S.room, q = r.qs[r.qi], c = CAT[q.c] || { emoji:'', name:'' };
   const mine = answersFor(r.qi)[S.pid];
-  app.innerHTML = `${top()}<div class="center">
+  app.innerHTML = `${top()}<div class="stack">
     <p class="muted" style="font-weight:600">سؤال ${r.qi + 1} من ${r.total} · ${c.emoji} ${esc(c.name)}</p>
     <p class="q">${esc(q.q)}</p>
-    <div class="pts"><span class="muted">نقاطك لو جاوبت الحين</span><b id="pts">${MAX}</b></div>
     <div class="bar"><i id="bar"></i></div>
     <div id="box"></div>
+    <div class="pts"><span class="muted">نقاطك لو جاوبت الحين</span><b id="pts">${MAX}</b></div>
     <p class="muted" id="cnt" style="text-align:center"></p>
   </div>`;
   const box = document.getElementById('box');
@@ -518,12 +521,13 @@ function renderQuestion(){
     box.querySelector('b').textContent = (mine && mine.t) || S.sent[r.qi];
     setDock(isHost() ? '<button class="btn ghost small" id="end">أنهِ السؤال الحين</button>' : '');
   } else {
-    box.innerHTML = `<input id="a" maxlength="60" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="اكتب إجابتك (كلمة أو رقم)">`;
-    setDock('<button class="btn" id="send">أرسل ⚡</button>');
+    box.innerHTML = `<div class="ansrow"><input id="a" maxlength="60" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="إجابتك هنا"><button class="btn" id="send">أرسل ⚡</button></div>`;
+    setDock('');
     const a = document.getElementById('a'); a.focus();
     const send = async () => {
-      const v = a.value.trim(); if (!v) return;
+      const v = a.value.trim(); if (!v){ a.focus(); return; }
       if (now() - S.room.qStart > S.room.dur * 1000) return;
+      a.blur();
       S.sent[r.qi] = v.slice(0, 60);
       try{ await set(roomRef(`answers/${r.qi}/${S.pid}`), { t:S.sent[r.qi], at:serverTimestamp() }); }
       catch(e){ console.error(e); delete S.sent[r.qi]; toast('ما وصلت إجابتك، أرسلها مرة ثانية.'); }
