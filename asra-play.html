@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>مين الأسرع؟</title>
+<title>ولّف ✨</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Lalezar&display=swap" rel="stylesheet">
@@ -85,19 +85,19 @@ const now = () => Date.now() + offset;
 
 const app = document.getElementById('app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const CATS = { islam:'🕌 إسلامية', gulf:'🌴 السعودية والخليج', sport:'⚽ رياضة', geo:'🌍 جغرافيا', history:'📜 تاريخ', lang:'✍️ لغة وأمثال', science:'🔬 علوم وطبيعة', fame:'🎬 مشاهير وفن', riddle:'🧩 ألغاز وفوازير', general:'💡 معلومات عامة' };
+const CATS = { islam:'🕌 إسلامية', gulf:'🌴 السعودية والخليج', sport:'⚽ رياضة', geo:'🌍 جغرافيا', history:'📜 تاريخ', lang:'✍️ لغة وأمثال', science:'🔬 علوم وطبيعة', fame:'🎬 مشاهير وفن', general:'💡 معلومات عامة' };
 const MAX = 1000, MIN = 200;
 const pointsFor = (ms, dur) => Math.round((MAX - (MAX - MIN) * Math.min(1, Math.max(0, ms) / (dur * 1000))) / 10) * 10;
 
 const S = { code:null, pid:null, name:null, room:null, view:'', timer:null, unsub:null };
 const roomRef = (p = '') => ref(db, 'rooms/' + S.code + (p ? '/' + p : ''));
-const top = () => `<div class="top"><span>مين الأسرع؟</span><span class="code">${esc(S.code || '')}</span></div>`;
+const top = () => `<div class="top"><span>ولّف ✨</span><span class="code">${esc(S.code || '')}</span></div>`;
 
 /* ---------- الدخول ---------- */
 function renderCode(msg = ''){
   S.view = 'code';
   app.innerHTML = `${top()}<div class="center">
-    <h1>مين الأسرع؟</h1>
+    <h1>ولّف 💡✨</h1>
     <label for="c">كود الغرفة</label>
     <input id="c" class="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD">
     <p class="err">${esc(msg)}</p>

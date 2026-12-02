@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>مين الأسرع؟ — شاشة المنظّم</title>
+<title>ولّف ✨ — شاشة المنظّم</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Lalezar&display=swap" rel="stylesheet">
@@ -199,7 +199,7 @@ const pointsFor = (ms, dur) => Math.round((MAX - (MAX - MIN) * Math.min(1, Math.
 
 /* ---------- الحالة ---------- */
 const S = {
-  selCats: new Set(CATS.filter(c => c.id !== 'riddle').slice(0, 6).map(c => c.id)),
+  selCats: new Set(CATS.slice(0, 6).map(c => c.id)),
   count: 10, dur: 20,
   code: null, qs: [], qi: -1, phase: 'setup',
   room: null, unsub: null, timer: null,
@@ -237,7 +237,7 @@ function pickQuestions(){
 
 /* ---------- الشاشات ---------- */
 function topbar(){
-  return `<div class="topbar"><span class="brand">مين الأسرع؟</span><span class="spacer"></span>${S.code ? `<span class="code-pill">${esc(S.code)}</span>` : ''}</div>`;
+  return `<div class="topbar"><span class="brand">ولّف ✨</span><span class="spacer"></span>${S.code ? `<span class="code-pill">${esc(S.code)}</span>` : ''}</div>`;
 }
 
 function renderSetup(){
@@ -246,7 +246,7 @@ function renderSetup(){
   const counts = Object.fromEntries(CATS.map(c => [c.id, BANK.filter(q => q.c === c.id).length]));
   app.innerHTML = `${topbar()}
   <div class="setup">
-    <div><h1>مين الأسرع؟</h1><p class="lead muted">سؤال واحد يطلع للكل بنفس اللحظة، وكل واحد يكتب إجابته من جواله. الصح الأسرع ياخذ نقاط أكثر.</p></div>
+    <div><h1>ولّف 💡✨🎨</h1><p class="lead muted">سؤال واحد يطلع للكل بنفس اللحظة، وكل واحد يكتب إجابته من جواله. الصح الأسرع ياخذ نقاط أكثر.</p></div>
     ${saved && saved.code ? `<div class="resume row"><p>فيه لعبة شغّالة بالكود <b class="code-pill">${esc(saved.code)}</b></p><span class="spacer"></span><button class="btn ghost" id="resume">كمّل اللعبة</button><button class="btn ghost" id="discard">احذفها</button></div>` : ''}
     <div><p class="section-title">اختر الفئات</p><div class="chips" id="cats">
       ${CATS.map(c => `<button class="chip" data-c="${c.id}" aria-pressed="${S.selCats.has(c.id)}"><span>${c.emoji}</span>${esc(c.name)} <small>${counts[c.id]}</small></button>`).join('')}
