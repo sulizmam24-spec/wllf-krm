@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مين الأسرع؟ — شاشة المنظّم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Lalezar&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#1B1035; --plum:#2A1B4E; --plum2:#38275F; --cream:#FFF3DC; --muted:#B9A7DD;
+  --saffron:#FFB627; --mint:#31D0AA; --coral:#FF5D73;
+  --display:'Lalezar','IBM Plex Sans Arabic',system-ui,sans-serif;
+  --body:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  background:radial-gradient(ellipse 70% 45% at 50% -8%, rgba(255,182,39,.22), transparent 70%), var(--night);
+  color:var(--cream); font-family:var(--body); font-size:18px; line-height:1.6;
+  padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0);
+}
+main{min-height:100%;display:flex;flex-direction:column;max-width:1200px;margin:0 auto;padding:24px clamp(16px,4vw,48px)}
+h1,h2,.display{font-family:var(--display);font-weight:400;margin:0;line-height:1.15}
+h1{font-size:clamp(44px,8vw,88px);color:var(--saffron)}
+h2{font-size:clamp(26px,3.6vw,40px)}
+p{margin:0}
+.muted{color:var(--muted)}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+button:focus-visible,input:focus-visible{outline:3px solid var(--saffron);outline-offset:3px}
+.btn{background:var(--saffron);color:var(--night);font-weight:700;font-size:20px;padding:14px 30px;border-radius:999px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--cream);box-shadow:inset 0 0 0 2px var(--plum2)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.spacer{flex:1}
+.topbar{display:flex;align-items:center;gap:16px;margin-bottom:20px}
+.brand{font-family:var(--display);font-size:28px;color:var(--saffron)}
+.code-pill{font-family:var(--display);font-size:24px;letter-spacing:.12em;background:var(--plum);padding:4px 16px;border-radius:12px;direction:ltr}
+
+/* setup */
+.setup{display:grid;gap:28px}
+.setup .lead{font-size:20px;max-width:46ch}
+.section-title{font-weight:700;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{background:var(--plum);padding:10px 16px;border-radius:14px;display:flex;gap:8px;align-items:center;font-weight:600}
+.chip small{color:var(--muted);font-weight:400}
+.chip[aria-pressed="true"]{background:var(--cream);color:var(--night)}
+.chip[aria-pressed="true"] small{color:#5b4a80}
+.seg{display:inline-flex;background:var(--plum);border-radius:14px;padding:4px}
+.seg button{padding:8px 20px;border-radius:10px;font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--saffron);color:var(--night)}
+.resume{background:var(--plum);border-radius:18px;padding:16px 20px}
+
+/* lobby */
+.lobby{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(20px,4vw,56px);align-items:center;flex:1}
+.qr{background:var(--cream);border-radius:24px;padding:18px;width:min(100%,360px);aspect-ratio:1;margin-inline:auto}
+.qr svg{width:100%;height:100%;display:block}
+.big-code{font-family:var(--display);font-size:clamp(64px,10vw,120px);letter-spacing:.14em;color:var(--saffron);direction:ltr;line-height:1}
+.players{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;max-height:40vh;overflow:auto}
+.pl{background:var(--plum);padding:8px 16px;border-radius:999px;font-weight:600}
+.pl:hover{background:var(--coral)}
+.url{direction:ltr;text-align:right;color:var(--muted);font-size:15px;word-break:break-all}
+
+/* question */
+.qwrap{flex:1;display:flex;flex-direction:column;justify-content:center;gap:28px}
+.qmeta{display:flex;align-items:center;gap:16px;color:var(--muted);font-weight:600}
+.qtext{font-family:var(--display);font-size:clamp(34px,5.6vw,72px);line-height:1.3;max-width:24ch}
+.points{display:flex;align-items:baseline;gap:12px}
+.points .n{font-family:var(--display);font-size:clamp(72px,12vw,150px);color:var(--saffron);line-height:1;font-variant-numeric:tabular-nums}
+.points .l{color:var(--muted)}
+.bar{height:14px;background:var(--plum);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--saffron);transform-origin:right;border-radius:999px}
+.answered{font-weight:700;font-size:22px}
+
+/* reveal */
+.answer-line{font-size:22px}
+.answer-line b{font-family:var(--display);font-weight:400;font-size:clamp(44px,7vw,84px);color:var(--mint);display:block;line-height:1.2}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.r{display:flex;align-items:center;gap:12px;background:var(--plum);border-radius:14px;padding:10px 14px;text-align:right;width:100%}
+.r .who{font-weight:700}
+.r .typed{color:var(--muted);font-size:15px}
+.r .pts{margin-inline-start:auto;font-family:var(--display);font-size:24px}
+.r.ok{box-shadow:inset 4px 0 0 var(--mint)}
+.r.ok .pts{color:var(--mint)}
+.r.no{box-shadow:inset 4px 0 0 var(--coral)}
+.r.no .pts{color:var(--coral)}
+.hint{color:var(--muted);font-size:15px}
+
+/* board */
+.board{display:grid;gap:8px;max-width:760px;width:100%;margin:0 auto}
+.b{display:grid;grid-template-columns:52px 1fr auto auto;gap:14px;align-items:center;background:var(--plum);border-radius:14px;padding:10px 18px}
+.b .rk{font-family:var(--display);font-size:28px;color:var(--muted)}
+.b .nm{font-weight:700;font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.b .gain{color:var(--mint);font-weight:700}
+.b .sc{font-family:var(--display);font-size:30px;font-variant-numeric:tabular-nums}
+.b.first{background:var(--saffron);color:var(--night)}
+.b.first .rk,.b.first .gain{color:var(--night)}
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:14px;margin:10px 0 24px}
+.pod{background:var(--plum);border-radius:18px 18px 6px 6px;width:min(30%,220px);text-align:center;padding:14px 10px}
+.pod .nm{font-weight:700;font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod .sc{font-family:var(--display);font-size:28px}
+.pod.p1{height:240px;background:var(--saffron);color:var(--night)}
+.pod.p2{height:180px}
+.pod.p3{height:140px}
+.pod .medal{font-size:42px}
+.footer{display:flex;gap:12px;justify-content:flex-end;align-items:center;margin-top:24px;flex-wrap:wrap}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--coral);color:#fff;padding:10px 20px;border-radius:12px;font-weight:600;max-width:90vw}
+
+@media (max-width:760px){
+  .lobby{grid-template-columns:1fr}
+  .b{grid-template-columns:40px 1fr auto}
+  .b .gain{display:none}
+}
+@media (prefers-reduced-motion:no-preference){
+  .pop{animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+}
+</style>
+</head>
+<body>
+<main id="app"><p class="muted">جاري التحميل…</p></main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="asra-q.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, set, update, get, onValue, remove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAmHBf9ITFqpdMua8HmS8QVjzGzeAU8oF4",
+  authDomain: "wllf-krm.firebaseapp.com",
+  databaseURL: "https://wllf-krm-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "wllf-krm",
+  storageBucket: "wllf-krm.firebasestorage.app",
+  messagingSenderId: "739493483068",
+  appId: "1:739493483068:web:3e2d762044cd4b74bf6939"
+};
+const db = getDatabase(initializeApp(firebaseConfig));
+
+let offset = 0;
+onValue(ref(db, '.info/serverTimeOffset'), s => { offset = s.val() || 0; });
+const now = () => Date.now() + offset;
+
+const app = document.getElementById('app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CATS = ASRA_CATS.map(([id, name, emoji]) => ({ id, name, emoji }));
+const CAT = Object.fromEntries(CATS.map(c => [c.id, c]));
+const BANK = ASRA_BANK.map(([id, c, d, q, a]) => ({ id, c, d, q, a }));
+const MAX = 1000, MIN = 200;
+
+function toast(msg){
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 3500);
+}
+
+/* ---------- مطابقة الإجابات ---------- */
+const NUMS = {'صفر':0,'واحد':1,'واحده':1,'اثنان':2,'اثنين':2,'اثنتان':2,'اثنتين':2,'ثنين':2,'ثلاث':3,'ثلاثه':3,'اربع':4,'اربعه':4,'خمس':5,'خمسه':5,'ست':6,'سته':6,'سبع':7,'سبعه':7,'ثمان':8,'ثماني':8,'ثمانيه':8,'تسع':9,'تسعه':9,'عشر':10,'عشره':10,'عشرون':20,'عشرين':20,'ثلاثون':30,'ثلاثين':30,'اربعون':40,'اربعين':40,'خمسون':50,'خمسين':50,'ستون':60,'ستين':60,'سبعون':70,'سبعين':70,'ثمانون':80,'ثمانين':80,'تسعون':90,'تسعين':90,'مئه':100,'مائه':100,'ميه':100,'الف':1000};
+function norm(s, strip = true){
+  s = String(s ?? '').trim()
+    .replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x0660)
+    .replace(/[\u06F0-\u06F9]/g, d => d.charCodeAt(0) - 0x06F0)
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+    .replace(/[«»"'.,،؟?!\-()؛:]/g, ' ')
+    .toLowerCase();
+  return s.split(/\s+/).filter(Boolean).map(w => {
+    if (w in NUMS) return String(NUMS[w]);
+    if (!strip) return w;
+    if (w.startsWith('ال') && w.length > 3) w = w.slice(2);
+    else if (w.startsWith('وال') && w.length > 4) w = w.slice(3);
+    return (w in NUMS) ? String(NUMS[w]) : w;
+  }).join('');
+}
+function lev(a, b){
+  if (Math.abs(a.length - b.length) > 2) return 9;
+  const m = a.length, n = b.length; let prev = Array.from({length:n+1}, (_, j) => j);
+  for (let i = 1; i <= m; i++){
+    const cur = [i];
+    for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j]+1, cur[j-1]+1, prev[j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[n];
+}
+function isCorrect(typed, alts){
+  return [true, false].some(strip => alts.some(alt => close(norm(typed, strip), norm(alt, strip))));
+}
+function close(k, a){
+  {
+    if (!k || !a) return false;
+    if (k === a) return true;
+    if (/^\d+$/.test(a) || /^\d+$/.test(k)) return false;
+    const tol = a.length >= 8 ? 2 : a.length >= 4 ? 1 : 0;
+    return lev(k, a) <= tol;
+  }
+}
+const pointsFor = (ms, dur) => Math.round((MAX - (MAX - MIN) * Math.min(1, Math.max(0, ms) / (dur * 1000))) / 10) * 10;
+
+/* ---------- الحالة ---------- */
+const S = {
+  selCats: new Set(CATS.filter(c => c.id !== 'riddle').slice(0, 6).map(c => c.id)),
+  count: 10, dur: 20,
+  code: null, qs: [], qi: -1, phase: 'setup',
+  room: null, unsub: null, timer: null,
+  res: null, base: null, prevRank: null, ending: false
+};
+const usedIds = () => new Set(JSON.parse(localStorage.getItem('asra_used') || '[]'));
+function markUsed(id){ const u = usedIds(); u.add(id); localStorage.setItem('asra_used', JSON.stringify([...u])); }
+function saveGame(){ localStorage.setItem('asra_game', JSON.stringify({ code:S.code, qs:S.qs, qi:S.qi, dur:S.dur })); }
+const roomRef = (p = '') => ref(db, 'rooms/' + S.code + (p ? '/' + p : ''));
+const players = () => (S.room && S.room.players) || {};
+const playerIds = () => Object.keys(players());
+
+function shuffle(a){ for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function pickQuestions(){
+  const used = usedIds();
+  const cats = shuffle([...S.selCats]);
+  const pools = {};
+  for (const c of cats){
+    let pool = BANK.filter(q => q.c === c && !used.has(q.id));
+    if (pool.length < Math.ceil(S.count / cats.length) + 1){
+      const all = BANK.filter(q => q.c === c);
+      const keep = [...used].filter(id => !all.some(q => q.id === id));
+      localStorage.setItem('asra_used', JSON.stringify(keep));
+      pool = all;
+    }
+    pools[c] = shuffle(pool);
+  }
+  const out = [];
+  for (let i = 0; out.length < S.count && i < S.count * 3; i++){
+    const p = pools[cats[i % cats.length]];
+    if (p.length) out.push(p.pop());
+  }
+  return shuffle(out);
+}
+
+/* ---------- الشاشات ---------- */
+function topbar(){
+  return `<div class="topbar"><span class="brand">مين الأسرع؟</span><span class="spacer"></span>${S.code ? `<span class="code-pill">${esc(S.code)}</span>` : ''}</div>`;
+}
+
+function renderSetup(){
+  S.phase = 'setup';
+  const saved = JSON.parse(localStorage.getItem('asra_game') || 'null');
+  const counts = Object.fromEntries(CATS.map(c => [c.id, BANK.filter(q => q.c === c.id).length]));
+  app.innerHTML = `${topbar()}
+  <div class="setup">
+    <div><h1>مين الأسرع؟</h1><p class="lead muted">سؤال واحد يطلع للكل بنفس اللحظة، وكل واحد يكتب إجابته من جواله. الصح الأسرع ياخذ نقاط أكثر.</p></div>
+    ${saved && saved.code ? `<div class="resume row"><p>فيه لعبة شغّالة بالكود <b class="code-pill">${esc(saved.code)}</b></p><span class="spacer"></span><button class="btn ghost" id="resume">كمّل اللعبة</button><button class="btn ghost" id="discard">احذفها</button></div>` : ''}
+    <div><p class="section-title">اختر الفئات</p><div class="chips" id="cats">
+      ${CATS.map(c => `<button class="chip" data-c="${c.id}" aria-pressed="${S.selCats.has(c.id)}"><span>${c.emoji}</span>${esc(c.name)} <small>${counts[c.id]}</small></button>`).join('')}
+    </div></div>
+    <div class="row" style="gap:32px">
+      <div><p class="section-title">عدد الأسئلة</p><div class="seg" id="count">${[10,20].map(n => `<button data-v="${n}" aria-pressed="${S.count===n}">${n}</button>`).join('')}</div></div>
+      <div><p class="section-title">وقت السؤال</p><div class="seg" id="dur">${[15,20,30].map(n => `<button data-v="${n}" aria-pressed="${S.dur===n}">${n} ثانية</button>`).join('')}</div></div>
+    </div>
+    <div><button class="btn" id="create">افتح الغرفة</button></div>
+  </div>`;
+  app.querySelectorAll('#cats .chip').forEach(b => b.onclick = () => {
+    const c = b.dataset.c; S.selCats.has(c) ? S.selCats.delete(c) : S.selCats.add(c);
+    b.setAttribute('aria-pressed', S.selCats.has(c));
+    document.getElementById('create').disabled = S.selCats.size === 0;
+  });
+  for (const [id, key] of [['count','count'],['dur','dur']]){
+    app.querySelectorAll(`#${id} button`).forEach(b => b.onclick = () => {
+      S[key] = +b.dataset.v;
+      app.querySelectorAll(`#${id} button`).forEach(x => x.setAttribute('aria-pressed', x === b));
+    });
+  }
+  document.getElementById('create').onclick = createRoom;
+  const r = document.getElementById('resume'); if (r) r.onclick = () => resumeGame(saved);
+  const d = document.getElementById('discard'); if (d) d.onclick = () => { localStorage.removeItem('asra_game'); renderSetup(); };
+}
+
+async function createRoom(){
+  const btn = document.getElementById('create'); btn.disabled = true; btn.textContent = 'جاري فتح الغرفة…';
+  try{
+    const L = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; let code;
+    for (let t = 0; t < 12; t++){
+      code = Array.from({length:4}, () => L[Math.floor(Math.random() * L.length)]).join('');
+      if (!(await get(ref(db, 'rooms/' + code))).exists()) break;
+    }
+    S.code = code; S.qs = pickQuestions(); S.qi = -1;
+    await set(roomRef(), { status:'lobby', total:S.qs.length, dur:S.dur, created:serverTimestamp() });
+    saveGame(); listen(); renderLobby();
+  }catch(e){
+    console.error(e); btn.disabled = false; btn.textContent = 'افتح الغرفة';
+    toast('ما قدرت أفتح الغرفة. تأكد من الاتصال وقواعد Firebase.');
+  }
+}
+
+async function resumeGame(saved){
+  const snap = await get(ref(db, 'rooms/' + saved.code));
+  if (!snap.exists()){ localStorage.removeItem('asra_game'); toast('الغرفة ما عادت موجودة.'); return renderSetup(); }
+  Object.assign(S, { code:saved.code, qs:saved.qs, qi:saved.qi, dur:saved.dur });
+  listen();
+  const st = snap.val().status;
+  if (st === 'lobby') renderLobby();
+  else if (st === 'final') renderFinal();
+  else renderBoard();
+}
+
+function listen(){
+  if (S.unsub) S.unsub();
+  S.unsub = onValue(roomRef(), s => { S.room = s.val() || {}; onRoom(); });
+}
+function onRoom(){
+  if (S.phase === 'lobby') refreshLobby();
+  else if (S.phase === 'q') refreshQuestion();
+}
+
+function joinUrl(){ return location.href.replace(/[?#].*$/, '').replace(/[^/]*$/, '') + 'asra-play.html?r=' + S.code; }
+
+function renderLobby(){
+  S.phase = 'lobby';
+  const url = joinUrl();
+  let svg = '';
+  try{ const qr = qrcode(0, 'M'); qr.addData(url); qr.make(); svg = qr.createSvgTag({ cellSize:8, margin:0, scalable:true }); }catch(e){ svg = ''; }
+  app.innerHTML = `${topbar()}
+  <div class="lobby">
+    <div class="qr">${svg}</div>
+    <div>
+      <h2>امسحوا الكود وادخلوا</h2>
+      <p class="muted" style="margin:8px 0 4px">أو افتحوا الرابط واكتبوا الكود:</p>
+      <div class="big-code">${esc(S.code)}</div>
+      <p class="url">${esc(url)}</p>
+      <p style="margin-top:20px;font-weight:700" id="pcount"></p>
+      <div class="players" id="plist"></div>
+      <p class="hint" style="margin-top:8px">اضغط على اسم لاعب لإخراجه.</p>
+    </div>
+  </div>
+  <div class="footer"><button class="btn ghost" id="cancel">إلغاء</button><button class="btn" id="start" disabled>ابدأ اللعبة</button></div>`;
+  document.getElementById('start').onclick = () => startQuestion(0);
+  document.getElementById('cancel').onclick = endGame;
+  refreshLobby();
+}
+function refreshLobby(){
+  const list = document.getElementById('plist'); if (!list) return;
+  const ps = players(); const ids = Object.keys(ps);
+  document.getElementById('pcount').textContent = ids.length ? `داخلين: ${ids.length}` : 'بانتظار اللاعبين…';
+  list.innerHTML = '';
+  for (const id of ids){
+    const b = document.createElement('button'); b.className = 'pl pop'; b.textContent = ps[id].name || '؟';
+    b.onclick = () => { if (confirm(`إخراج ${ps[id].name}؟`)) remove(roomRef('players/' + id)); };
+    list.appendChild(b);
+  }
+  document.getElementById('start').disabled = ids.length === 0;
+}
+
+async function startQuestion(i){
+  S.qi = i; S.ending = false; S.res = null;
+  const q = S.qs[i]; markUsed(q.id); saveGame();
+  S.prevRank = rankMap();
+  await update(roomRef(), { status:'q', qi:i, q:{ text:q.q, cat:q.c }, qStart:serverTimestamp(), dur:S.dur, reveal:null });
+  renderQuestion();
+}
+function renderQuestion(){
+  S.phase = 'q';
+  const q = S.qs[S.qi], c = CAT[q.c];
+  app.innerHTML = `${topbar()}
+  <div class="qwrap">
+    <div class="qmeta"><span>سؤال ${S.qi + 1} من ${S.qs.length}</span><span>${c.emoji} ${esc(c.name)}</span></div>
+    <p class="qtext">${esc(q.q)}</p>
+    <div class="row"><div class="points"><span class="n" id="pts">${MAX}</span><span class="l">نقطة للي يجاوب الحين</span></div><span class="spacer"></span><span class="answered" id="ans"></span></div>
+    <div class="bar"><i id="bar"></i></div>
+  </div>
+  <div class="footer"><button class="btn ghost" id="stop">أوقف الوقت</button></div>`;
+  document.getElementById('stop').onclick = endQuestion;
+  clearInterval(S.timer); S.timer = setInterval(tick, 100);
+  refreshQuestion();
+}
+function tick(){
+  if (S.phase !== 'q' || !S.room || typeof S.room.qStart !== 'number') return;
+  const el = now() - S.room.qStart, durMs = S.dur * 1000;
+  const p = document.getElementById('pts'), b = document.getElementById('bar');
+  if (p) p.textContent = pointsFor(el, S.dur);
+  if (b) b.style.transform = `scaleX(${Math.max(0, 1 - el / durMs)})`;
+  if (el >= durMs + 400) endQuestion();
+}
+function currentAnswers(){ return ((S.room && S.room.answers) || {})[S.qi] || {}; }
+function refreshQuestion(){
+  const ids = playerIds(), ans = currentAnswers();
+  const n = ids.filter(id => ans[id]).length;
+  const el = document.getElementById('ans'); if (el) el.textContent = `جاوب ${n} من ${ids.length}`;
+  if (ids.length && n >= ids.length && !S.ending) setTimeout(endQuestion, 700);
+}
+
+async function endQuestion(){
+  if (S.ending || S.phase !== 'q') return;
+  S.ending = true; clearInterval(S.timer);
+  const q = S.qs[S.qi], ans = currentAnswers(), start = S.room.qStart;
+  S.base = Object.fromEntries(playerIds().map(id => [id, (players()[id].score || 0) - (S.room.lastQi === S.qi ? (players()[id].last || 0) : 0)]));
+  S.res = {};
+  for (const [pid, a] of Object.entries(ans)){
+    if (!players()[pid]) continue;
+    const ms = (typeof a.at === 'number' ? a.at : now()) - start;
+    const ok = ms <= S.dur * 1000 + 1500 && isCorrect(a.t, q.a);
+    S.res[pid] = { t: String(a.t).slice(0, 60), ms, ok, pts: ok ? pointsFor(ms, S.dur) : 0 };
+  }
+  await writeScores('reveal');
+  renderReveal();
+}
+async function writeScores(status){
+  const q = S.qs[S.qi];
+  const upd = { status, lastQi:S.qi, reveal:{ qi:S.qi, answer:q.a[0], res:S.res } };
+  for (const id of playerIds()){
+    const g = (S.res[id] && S.res[id].pts) || 0;
+    upd[`players/${id}/score`] = (S.base[id] || 0) + g;
+    upd[`players/${id}/last`] = g;
+  }
+  await update(roomRef(), upd);
+}
+
+function renderReveal(){
+  S.phase = 'reveal';
+  const q = S.qs[S.qi], ps = players();
+  const rows = Object.entries(S.res).sort((a, b) => a[1].ms - b[1].ms);
+  const missing = playerIds().filter(id => !S.res[id]);
+  app.innerHTML = `${topbar()}
+  <div class="qwrap" style="justify-content:flex-start">
+    <p class="muted">${esc(q.q)}</p>
+    <p class="answer-line">الإجابة<b class="pop">${esc(q.a[0])}</b></p>
+    <div class="res" id="res"></div>
+    ${missing.length ? `<p class="hint">ما لحقوا: ${missing.map(id => esc(ps[id].name)).join('، ')}</p>` : ''}
+    <p class="hint">إذا الجهاز ظلم أحد، اضغط على إجابته لتغيير الحكم.</p>
+  </div>
+  <div class="footer"><button class="btn" id="next">${S.qi + 1 < S.qs.length ? 'الترتيب' : 'النتيجة النهائية'}</button></div>`;
+  const box = document.getElementById('res');
+  for (const [pid, r] of rows){
+    const b = document.createElement('button'); b.className = 'r ' + (r.ok ? 'ok' : 'no');
+    b.innerHTML = `<span><span class="who"></span><br><span class="typed"></span></span><span class="pts">${r.ok ? '+' + r.pts : '✗'}</span>`;
+    b.querySelector('.who').textContent = (ps[pid] && ps[pid].name) || '؟';
+    b.querySelector('.typed').textContent = `${r.t} · ${(r.ms / 1000).toFixed(1)} ث`;
+    b.onclick = async () => { r.ok = !r.ok; r.pts = r.ok ? pointsFor(r.ms, S.dur) : 0; await writeScores('reveal'); renderReveal(); };
+    box.appendChild(b);
+  }
+  document.getElementById('next').onclick = () => (S.qi + 1 < S.qs.length ? showBoard() : showFinal());
+}
+
+function ranking(){
+  const ps = players();
+  return Object.keys(ps).map(id => ({ id, name:ps[id].name, score:ps[id].score || 0, last:ps[id].last || 0 }))
+    .sort((a, b) => b.score - a.score);
+}
+function rankMap(){ return Object.fromEntries(ranking().map((p, i) => [p.id, i])); }
+
+async function showBoard(){ await update(roomRef(), { status:'board' }); renderBoard(); }
+function renderBoard(){
+  S.phase = 'board';
+  const list = ranking(), prev = S.prevRank || {};
+  app.innerHTML = `${topbar()}
+  <h2 style="text-align:center;margin-bottom:18px">الترتيب بعد سؤال ${S.qi + 1}</h2>
+  <div class="board" id="board"></div>
+  <div class="footer"><button class="btn" id="next">${S.qi + 1 < S.qs.length ? 'السؤال التالي' : 'النتيجة النهائية'}</button></div>`;
+  const box = document.getElementById('board');
+  list.forEach((p, i) => {
+    const d = document.createElement('div'); d.className = 'b' + (i === 0 ? ' first' : '');
+    const move = prev[p.id] == null ? '' : prev[p.id] > i ? ' ▲' : prev[p.id] < i ? ' ▼' : '';
+    d.innerHTML = `<span class="rk">${i + 1}</span><span class="nm"></span><span class="gain">${p.last ? '+' + p.last : ''}${move}</span><span class="sc">${p.score}</span>`;
+    d.querySelector('.nm').textContent = p.name;
+    box.appendChild(d);
+  });
+  document.getElementById('next').onclick = () => (S.qi + 1 < S.qs.length ? startQuestion(S.qi + 1) : showFinal());
+}
+
+async function showFinal(){ await update(roomRef(), { status:'final' }); renderFinal(); }
+function renderFinal(){
+  S.phase = 'final';
+  const list = ranking();
+  const pod = [[1,'🥈','p2'],[0,'🥇','p1'],[2,'🥉','p3']].filter(([i]) => list[i]);
+  app.innerHTML = `${topbar()}
+  <h1 style="text-align:center">${list[0] ? esc(list[0].name) + ' الأسرع!' : 'انتهت اللعبة'}</h1>
+  <div class="podium">${pod.map(([i, m, cls]) => `<div class="pod ${cls}"><div class="medal">${m}</div><div class="nm">${esc(list[i].name)}</div><div class="sc">${list[i].score}</div></div>`).join('')}</div>
+  <div class="board">${list.slice(3).map((p, k) => `<div class="b"><span class="rk">${k + 4}</span><span class="nm">${esc(p.name)}</span><span class="gain"></span><span class="sc">${p.score}</span></div>`).join('')}</div>
+  <div class="footer"><button class="btn" id="again">لعبة جديدة</button></div>`;
+  document.getElementById('again').onclick = endGame;
+}
+
+async function endGame(){
+  clearInterval(S.timer);
+  if (S.unsub) S.unsub(); S.unsub = null;
+  if (S.code) { try{ await update(roomRef(), { status:'closed' }); }catch(e){} }
+  localStorage.removeItem('asra_game');
+  Object.assign(S, { code:null, qs:[], qi:-1, room:null });
+  renderSetup();
+}
+
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'Enter' || e.key === ' '){
+    const b = document.querySelector('.footer .btn:not(.ghost)'); if (b && !b.disabled){ e.preventDefault(); b.click(); }
+  }
+});
+
+renderSetup();
+</script>
+</body>
+</html>
